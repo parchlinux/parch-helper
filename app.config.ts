@@ -12,9 +12,9 @@ export default defineAppConfig({
       title: "parch wiki",
     },
     footer: {
-	credits:{
-		icon: '',
-        	text: '© BSS OSF - All Rights Reserved.',
+      credits: {
+        icon: '',
+        text: '© BSS OSF - All Rights Reserved.',
       },
     }
   }
