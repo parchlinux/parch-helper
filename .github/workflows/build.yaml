@@ -12,18 +12,23 @@ jobs:
     permissions:
       contents: write
     name: 'Build binary'
-    runs-on: ubuntu-latest
+    # Tauri 1 needs libwebkit2gtk-4.0, which Ubuntu 24.04 (ubuntu-latest) no longer ships.
+    runs-on: ubuntu-22.04
+    env:
+      RELEASE_TAG: ${{ inputs.releaseTag }}
+      REPO_NAME: ${{ github.repository }}
+      GH_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
 
       - name: Setup node
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@v4
         with:
-          node-version: 16
+          node-version: 22
           cache: 'yarn'
 
       - name: Cache rust compiled binaries
-        uses: actions/cache@v3
+        uses: actions/cache@v4
         with:
           path: ./src-tauri/target
           key: rust-compiled-binaries-${{ hashFiles('./src-tauri/Cargo.lock') }}
@@ -43,17 +48,17 @@ jobs:
               libayatana-appindicator3-dev \
               librsvg2-dev
 
-      - run: yarn
+      - run: yarn install --frozen-lockfile
 
       - name: Build App
         run: yarn tauri build
 
       - name: 'Remove previous releases with ${{ env.RELEASE_TAG }} tag if exists'
         continue-on-error: true
-        run: gh release delete $RELEASE_TAG --cleanup-tag -R $REPO_NAME
+        run: gh release delete "$RELEASE_TAG" --cleanup-tag --yes -R "$REPO_NAME"
 
       - name: 'Create new release'
-        run: gh release create -R $REPO_NAME $RELEASE_TAG "./src-tauri/target/release/parch-wiki"
+        run: gh release create -R "$REPO_NAME" "$RELEASE_TAG" "./src-tauri/target/release/parch-wiki"
       
 
   
